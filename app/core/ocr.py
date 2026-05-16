@@ -10,21 +10,29 @@ load_dotenv()
 
 api_key = os.getenv("MISTRAL_API_KEY")
 
+# Initialize the Mistral client once (if API key is available) and reuse it.
+if api_key:
+    _client = Mistral(api_key=api_key)
 
-def extract_text(file_bytes: bytes):
+
+def extract_text(file_bytes: bytes, content_type: str) -> str:
     """Extract text from a document using Mistral OCR.
 
     Returns extracted markdown text.
     """
-    client = Mistral(api_key=api_key)
+    global _client
+    if _client is None:
+        if not api_key:
+            raise RuntimeError("MISTRAL_API_KEY is not set")
+        _client = Mistral(api_key=api_key)
 
     encoded = base64.standard_b64encode(file_bytes).decode("utf-8")
     source = {
         "type": "document_url",
-        "document_url": f"data:application/pdf;base64,{encoded}",
+        "document_url": f"data:{content_type};base64,{encoded}",
     }
 
-    response = client.ocr.process(
+    response = _client.ocr.process(
         model="mistral-ocr-latest",
         document=source,
     )

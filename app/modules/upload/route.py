@@ -13,7 +13,7 @@ async def upload(file: UploadFile = File(...)):
     file_bytes = await file.read()
     file_name = file.filename
     doc_id = str(uuid.uuid4())
-    text = ocr.extract_text(file_bytes)
+    text = ocr.extract_text(file_bytes, file.content_type)
     chunks = chunker.chunk_text(text)
     vector.add_document(
         doc_id,
