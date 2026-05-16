@@ -67,3 +67,12 @@ def list_documents() -> list[dict[str, Any]]:
                     "uploaded_at": meta.get("uploaded_at", ""),
                 }
     return list(seen.values())
+
+
+def delete_document(doc_id: str) -> int:
+    """Delete all chunks belonging to a document. Returns the number of chunks deleted."""
+    chunks = _collection.get(where={"document_id": doc_id})
+    if chunks["ids"]:
+        _collection.delete(ids=chunks["ids"])
+        return len(chunks["ids"])
+    return 0

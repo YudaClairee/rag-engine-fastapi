@@ -23,5 +23,11 @@ def get_document_by_id(doc_id: str):
     return str(vector.get_document_chunks(doc_id))
 
 
+@app.tool()
+def delete_document(doc_id: str):
+    """Delete a document and all its chunks by document ID."""
+    return str(vector.delete_document(doc_id))
+
+
 if __name__ == "__main__":
     app.run(transport="streamable-http")

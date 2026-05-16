@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.core import vector
 
@@ -24,3 +24,13 @@ def get_document_by_id(doc_id: str):
         for i in range(len(result["ids"]))
     ]
     return {"document": chunks}
+
+
+@document_router.delete("/document/{doc_id}")
+def delete_document(doc_id: str):
+    deleted_count = vector.delete_document(doc_id)
+    if deleted_count == 0:
+        raise HTTPException(
+            status_code=404, detail=f"Document '{doc_id}' not found."
+        )
+    return {"id": doc_id, "deleted_chunks": deleted_count}
