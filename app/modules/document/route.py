@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.core import vector
 
@@ -7,12 +7,26 @@ document_router = APIRouter()
 
 @document_router.get("/document")
 def get_all_documents():
-    return {"documents": vector.list_documents()}
+    try:
+        return {"documents": vector.list_documents()}
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to list documents: {str(e)}",
+        )
 
 
 @document_router.get("/document/{doc_id}")
 def get_document_by_id(doc_id: str):
-    result = vector.get_document_chunks(doc_id)
+    try:
+        result = vector.get_document_chunks(doc_id)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to retrieve document: {str(e)}",
+        )
+    if not result["ids"]:
+        raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found")
     chunks = [
         {
             "id": result["ids"][i],
